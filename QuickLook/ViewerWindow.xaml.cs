@@ -138,7 +138,11 @@ public partial class ViewerWindow : Window
         buttonMinimizeWindow.Click += (_, _) => WindowState = WindowState.Minimized;
 
         buttonShare.Click += (_, _) => ShareHelper.Share(_path, this);
-        buttonOpenWith.Click += (_, _) => ShareHelper.Share(_path, this, true);
+        buttonOpenWith.Click += (_, _) =>
+        {
+            if (ShareHelper.Share(_path, this, true))
+                Close();
+        };
 
         buttonReload.Visibility = SettingHelper.Get("ShowReload", false) ? Visibility.Visible : Visibility.Collapsed;
         buttonMinimizeWindow.Visibility =

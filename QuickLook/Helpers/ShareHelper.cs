@@ -39,32 +39,37 @@ internal class ShareHelper
         return !Directory.Exists(path) && Environment.OSVersion.Version >= new Version(10, 0, 16299);
     }
 
-    internal static void Share(string path, Window parent, bool forceOpenWith = false)
+    internal static bool Share(string path, Window parent, bool forceOpenWith = false)
     {
         if (string.IsNullOrEmpty(path))
-            return;
+            return false;
 
         _sharingPath = path;
 
         if (!forceOpenWith && IsShareSupported(path))
+        {
             ShowShareUI(parent);
-        else
-            ShowRunWithUI();
+            return true;
+        }
+
+        return ShowRunWithUI();
     }
 
-    private static void ShowRunWithUI()
+    private static bool ShowRunWithUI()
     {
         try
         {
-            Process.Start(new ProcessStartInfo("rundll32.exe")
+            using var _ = Process.Start(new ProcessStartInfo("rundll32.exe")
             {
                 Arguments = $"shell32.dll,OpenAs_RunDLL {_sharingPath}",
                 WorkingDirectory = Path.GetDirectoryName(_sharingPath)
             });
+            return true;
         }
         catch (Exception e)
         {
             ProcessHelper.WriteLog(e.ToString());
+            return false;
         }
     }
 
